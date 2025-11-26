@@ -97,8 +97,12 @@ else:
     {.passL: "-lws2_32".}
     {.passL: "-luser32".}
     {.passL: "-lAdvapi32".}
+    {.passL: "-luuid".}
 
     {.passC: "-I" & currentSourceDir / "webui/include".}
+    {.passC: "-I" & currentSourceDir / "webui/src/webview".}
+
+    {.compile: currentSourceDir / "webui/src/webview/win32_wv2.cpp".}
 
   else:
     {.passL: "-lpthread".}
