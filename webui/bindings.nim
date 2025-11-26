@@ -530,3 +530,17 @@ proc interfaceGetBoolAt*(window: csize_t; event_number: csize_t; index: csize_t)
 
 proc interfaceGetSizeAt*(window: csize_t; event_number: csize_t; index: csize_t): csize_t {.webui, importc: "webui_interface_get_size_at".}
   ##  Get the size in bytes of an argument at a specific index.
+
+# -- Logging -------------------------
+
+type
+  WebuiLoggerLevel* = enum
+    wlDebug = 0  ## Debug messages
+    wlInfo = 1   ## Info messages
+    wlError = 2  ## Error messages
+
+  WebuiLoggerCallback* = proc (level: csize_t; log: cstring; userData: pointer) {.cdecl.}
+    ## Logger callback type
+
+proc setLogger*(callback: WebuiLoggerCallback; userData: pointer) {.webui, importc: "webui_set_logger".}
+  ##  Set a custom logger callback to receive WebUI internal logs.

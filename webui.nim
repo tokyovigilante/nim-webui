@@ -875,10 +875,44 @@ proc deleteProfile*(window: Window) =
 
   bindings.deleteProfile(csize_t window)
 
-export 
-  bindings.WebuiEvent, 
-  bindings.WebuiBrowser, 
-  bindings.WebuiRuntime, 
-  bindings.WebuiConfig, 
+type
+  WebuiLogLevel* = enum
+    ## WebUI log levels
+    wlDebug = 0  ## Debug messages
+    wlInfo = 1   ## Info messages
+    wlError = 2  ## Error messages
+
+  WebuiLogCallback* = proc (level: WebuiLogLevel; message: string) {.closure.}
+    ## Higher-level logger callback type
+
+var currentLogCallback: WebuiLogCallback
+
+proc logCallbackWrapper(level: csize_t; log: cstring; userData: pointer) {.cdecl.} =
+  ## Internal wrapper that converts C callback to Nim callback
+  if currentLogCallback != nil:
+    currentLogCallback(WebuiLogLevel(level), $log)
+
+proc setLogger*(callback: WebuiLogCallback) =
+  ## Set a custom logger callback to receive WebUI internal logs.
+  ##
+  ## :callback: The callback proc that receives log level and message.
+  ##            Pass `nil` to disable custom logging.
+  ##
+  ## Example:
+  ##   setLogger(proc (level: WebuiLogLevel; msg: string) =
+  ##     echo "[webui:", level, "] ", msg
+  ##   )
+
+  currentLogCallback = callback
+  if callback != nil:
+    bindings.setLogger(logCallbackWrapper, nil)
+  else:
+    bindings.setLogger(nil, nil)
+
+export
+  bindings.WebuiEvent,
+  bindings.WebuiBrowser,
+  bindings.WebuiRuntime,
+  bindings.WebuiConfig,
   bindings.WEBUI_VERSION,
   bindings.WEBUI_MAX_IDS
